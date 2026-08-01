@@ -1,0 +1,352 @@
+/* ---------------------------------------------------------------------------
+   Design tokens.
+
+   Every colour below comes from a validated palette. The up/down pair was
+   checked with a colour-vision-deficiency validator: green vs red is the
+   classic red/green confusion (deltaE 4.6 under protanopia), so colour is
+   never the only signal here -- every delta also carries an arrow glyph and a
+   signed number. Remove either of those and this becomes inaccessible.
+
+   Dark values are declared twice on purpose: once for the OS setting, once for
+   the in-page toggle, so the toggle can win in both directions.
+--------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --page:            #f9f9f7;
+  --surface:         #fcfcfb;
+  --text-primary:    #0b0b0b;
+  --text-secondary:  #52514e;
+  --text-muted:      #898781;
+  --border:          rgba(11, 11, 11, 0.1);
+  --rule:            #e1e0d9;
+
+  --up:              #006300;  /* 7.4:1 on surface */
+  --down:            #d03b3b;  /* 4.7:1 on surface */
+  --flat:            #52514e;
+
+  --radius:          10px;
+  --shadow:          0 1px 2px rgba(11, 11, 11, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+    --page:           #0d0d0d;
+    --surface:        #1a1a19;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --border:         rgba(255, 255, 255, 0.1);
+    --rule:           #2c2c2a;
+    --up:             #0ca30c;  /* 5.2:1 on dark surface */
+    --down:           #e66767;  /* 5.4:1 on dark surface */
+    --flat:           #c3c2b7;
+    --shadow:         none;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page:           #0d0d0d;
+  --surface:        #1a1a19;
+  --text-primary:   #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted:     #898781;
+  --border:         rgba(255, 255, 255, 0.1);
+  --rule:           #2c2c2a;
+  --up:             #0ca30c;
+  --down:           #e66767;
+  --flat:           #c3c2b7;
+  --shadow:         none;
+}
+
+/* --- base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* --- masthead ------------------------------------------------------------ */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.masthead h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.masthead__meta {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.masthead__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- grid of tiles ------------------------------------------------------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.tile__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.tile__label {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.tile__symbol {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Big standalone numbers use the font's default proportional figures --
+   tabular-nums gives every digit the width of a zero, which looks loose at
+   display sizes. Tabular is reserved for columns that must align. */
+.tile__value {
+  margin: 0;
+  font-size: 2.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.tile__delta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--flat);
+}
+
+.tile__delta.is-up    { color: var(--up); }
+.tile__delta.is-down  { color: var(--down); }
+
+.tile__arrow {
+  font-size: 0.8125rem;
+}
+
+.tile__percent {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.tile__asof {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.tile__asof.is-warning {
+  color: var(--down);
+}
+
+/* --- sections inside a tile ---------------------------------------------- */
+
+.tile__section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.tile__subhead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.badge {
+  padding: 1px 5px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.headlines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.headlines li + li {
+  margin-top: 9px;
+}
+
+.headlines a {
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.headlines a:hover {
+  border-bottom-color: var(--text-muted);
+}
+
+.headlines a:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.headlines .source {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.explanation {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.explanation.is-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* --- loading skeletons --------------------------------------------------- */
+
+.skeleton {
+  min-height: 260px;
+}
+
+.skeleton .bar {
+  height: 12px;
+  margin-bottom: 10px;
+  background: var(--rule);
+  border-radius: 4px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton .bar--value {
+  height: 34px;
+  width: 62%;
+  margin-bottom: 14px;
+}
+
+.skeleton .bar--short { width: 40%; }
+.skeleton .bar--mid   { width: 78%; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .bar { animation: none; }
+}
+
+/* --- footnote ------------------------------------------------------------ */
+
+.footnote {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.footnote p {
+  margin: 0 0 6px;
+  max-width: 70ch;
+}

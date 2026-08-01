@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Market Indices</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>📈</text></svg>"
+    />
+  </head>
+  <body>
+    <div class="page">
+      <header class="masthead">
+        <div class="masthead__titles">
+          <h1>Market indices</h1>
+          <p class="masthead__meta" id="status-line">Loading…</p>
+        </div>
+
+        <div class="masthead__actions">
+          <button type="button" id="refresh" class="btn">
+            <span aria-hidden="true">↻</span> Refresh
+          </button>
+          <button type="button" id="theme-toggle" class="btn" aria-pressed="false">
+            <span aria-hidden="true">◐</span>
+            <span id="theme-label">Dark</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tiles are injected here. aria-live keeps screen readers informed when
+           values change on the 5-minute auto-refresh. -->
+      <main
+        id="grid"
+        class="grid"
+        aria-live="polite"
+        aria-busy="true"
+        aria-label="Stock market indices"
+      ></main>
+
+      <footer class="footnote">
+        <p id="provider-note"></p>
+        <p>
+          Explanations are written by Claude from the headlines shown above them.
+          They are generated text, not financial advice, and can be wrong.
+        </p>
+      </footer>
+    </div>
+
+    <template id="tile-template">
+      <article class="tile">
+        <header class="tile__head">
+          <h2 class="tile__label"></h2>
+          <span class="tile__symbol"></span>
+        </header>
+
+        <p class="tile__value"></p>
+        <p class="tile__delta">
+          <span class="tile__arrow" aria-hidden="true"></span>
+          <span class="tile__change"></span>
+          <span class="tile__percent"></span>
+        </p>
+        <p class="tile__asof"></p>
+
+        <section class="tile__section">
+          <h3 class="tile__subhead">Recent headlines</h3>
+          <ul class="headlines"></ul>
+        </section>
+
+        <section class="tile__section">
+          <h3 class="tile__subhead">
+            Why it likely moved
+            <span class="badge">AI</span>
+          </h3>
+          <p class="explanation"></p>
+        </section>
+      </article>
+    </template>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
